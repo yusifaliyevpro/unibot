@@ -13,3 +13,4 @@ allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
   - dotenv@18.0.3
+  - baileys@7.0.0
