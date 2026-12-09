@@ -1,10 +1,14 @@
 import "dotenv/config";
-import { defineConfig } from "@prisma/orm-postgres/config";
+import { defineConfig, postgres17, postgresDriver } from "@prisma/orm-postgres/config";
 import { definePrismaConfig } from "prisma/config";
 
 export default definePrismaConfig({
   orm: defineConfig({
-    contract: "./prisma/contract.prisma",
+    contract: {
+      path: "./prisma/contract.prisma",
+      // Neon runs Postgres 17
+      requiredCapabilities: [...postgres17, ...postgresDriver],
+    },
     output: "src/prisma",
     migrations: { dir: "prisma/migrations" },
     db: {
