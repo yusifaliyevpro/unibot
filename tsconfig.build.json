@@ -7,7 +7,6 @@
     "tests",
     "vitest.config.ts",
     "dist",
-    "cmd",
     "deprecated",
     "prisma/migrations",
     "**/*spec.ts",

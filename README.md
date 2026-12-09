@@ -52,40 +52,34 @@ On first run, a QR code will appear in the terminal — scan it with WhatsApp to
 
 ## Running 24/7
 
-To keep the bot running continuously, you need a server. The project includes a Dockerfile for easy deployment.
+To keep the bot running continuously, you need a server with Docker. Every push to `main` builds an image and pushes it to GitHub Container Registry (`.github/workflows/image.yml`), so the server only downloads it and never builds or clones the repo.
 
-Clone the repo to `~/unibot` once and put your `.env` inside it. Deploys only sync the repo, so the `.env` stays (it's git and docker ignored).
+On a fork, change `yusifaliyevpro/unibot` in `compose.yaml` and the workflow to your own repo, and after the first workflow run make the package public in its GitHub package settings (or run `docker login ghcr.io` on the server).
+
+### Server setup
+
+Put `compose.yaml` and your `.env` in one folder on the server:
 
 ```bash
-git clone https://github.com/your-username/your-repo.git ~/unibot
-cp .env ~/unibot/.env
+mkdir ~/unibot
+scp compose.yaml .env your-server:~/unibot/
 ```
 
-The `.env` is passed to Docker with `--env-file`, so write values **without quotes** and keep `GOOGLE_TOKEN` JSON on a single line.
+The `.env` is read with Compose's `env_file`, so keep `GOOGLE_TOKEN` JSON on a single line.
 
 ### Deployment
 
-Build and run the deployment. You can use your own scripts or the provided `deploy.sh`.
-
-1. If needed, update `APP_DIR` / `BRANCH` at the top of `cmd/deploy.sh`. It syncs the repo with `origin/main` (local changes are discarded) and removes the old WhatsApp session.
-
-2. Grant execution permissions for the first-time run:
+Wait for the "Docker image" workflow on GitHub to finish, then on the server:
 
 ```bash
-chmod +x ./ch.sh
-./ch.sh
-```
-
-3. Run the deploy script:
-
-```bash
-./deploy.sh
+cd ~/unibot
+docker compose pull && docker compose up -d && docker compose logs -f
 ```
 
 **Notes:**
 
-- If your repo is private, connect the server to GitHub using a personal access token first. Otherwise `deploy.sh` will not work.
-- On first deploy, a QR code will appear — scan it with WhatsApp to pair. The dev server may take a few minutes to sync, especially with long chat history.
+- On first deploy, a QR code appears in the logs — scan it with WhatsApp to pair. The session is kept in `~/unibot/.baileys_auth`, so later deploys don't need a new scan. Delete that folder to re-link.
+- `docker compose logs -f` shows logs, `docker compose stop` stops the bot and `docker compose start` brings it back.
 - Using a secondary WhatsApp number can reduce the risk of temporary bans, but it should be an established number used for at least 6 months.
 
 ## Deprecated

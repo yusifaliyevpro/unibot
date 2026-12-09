@@ -1,0 +1,13 @@
+# Server setup: put this file and .env in one folder, then:
+#   docker compose pull && docker compose up -d && docker compose logs -f
+services:
+  unibot:
+    image: ghcr.io/yusifaliyevpro/unibot:latest
+    container_name: unibot-container
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    # Keeps the WhatsApp session across deploys; delete the folder to re-link
+    volumes:
+      - ./.baileys_auth:/app/.baileys_auth

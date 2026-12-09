@@ -39,14 +39,14 @@ WhatsApp bot for a university class group (AzTU): schedules, lesson reminders, A
 - **Prisma 8:** the contract is `prisma/contract.prisma` and migrations live in `prisma/migrations/`; after changing the contract run `pnpm prisma contract emit` and commit the emitted `src/prisma/contract.json` and `contract.d.ts` (there is no `prisma generate`). The shared client is `db` in `src/prisma/db.ts`; queries are plain helpers in `src/prisma/*.ts`, exposed through `PrismaService`. Prisma 8 has no `{ increment }`: pin the old value in the filter and write the new one (see `claimQuestion`). Schema changes always go through migrations (`pnpm prisma contract emit`, `pnpm prisma migration plan --name <change>`, review, `pnpm prisma db migrate`, commit `prisma/migrations/`); never use `prisma db update` or `db init` on the Neon DB.
 - **Time zone:** `TIME_ZONE` (`Asia/Baku`, in `constants.ts`) is passed explicitly to Temporal and every `@Cron`, so the process `TZ` doesn't matter. Tests run with `TZ=UTC` to catch code that relies on it.
 - **Dates:** use Temporal, not `Date`. Days are `Temporal.PlainDate` (`today()` in `utils.ts`), moments are `ZonedDateTime` in `TIME_ZONE` (`atTime()`, `toZoned()` for Google Calendar times).
-- **Deploy:** `cmd/deploy.sh` syncs `~/unibot` with `origin/main` and rebuilds the Docker image. The server `.env` must be in Docker `--env-file` format (no quotes, single-line JSON).
-  - `.baileys_auth` only exists inside the container, so every deploy re-links the bot (new QR scan, new keys).
+- **Deploy:** every push to `main` builds `ghcr.io/yusifaliyevpro/unibot` (tags `latest` and the commit sha) in `.github/workflows/image.yml`. The server has no repo, only `compose.yaml` and `.env` in `~/unibot`; deploying is `docker compose pull && docker compose up -d`, after the workflow finishes. The image holds no secrets, `.env` comes from `env_file` (keep JSON on one line).
+  - `.baileys_auth` is a volume in the server folder, so deploys keep the WhatsApp session. Delete it to re-link.
 - `.gitignore` uses CRLF line endings; source files use LF. Preserve them when editing.
 
 ### Decided, not issues (don't raise again)
 
 - **Group caches don't go stale across reconnects.** `groupCache`/`participantsCache` in `whatsapp.ts` are cleared by `groups.update` / `group-participants.update`, and WhatsApp delivers changes missed while disconnected as queued `offline` notifications on reconnect, which Baileys turns into the same events. Don't clear them on reconnect. They're needed (Baileys' `cachedGroupMetadata` avoids a metadata query per group send) and small (one entry per active group).
-- **`--restart unless-stopped` in `deploy.sh`:** so the bot comes back after Docker daemon restarts (`apt upgrade`, reboot). A broken deploy restart-loops with Docker's backoff (up to 1 min) and shows as `Restarting` in `docker ps`. To recover a stopped bot without re-linking, `docker start unibot-container` (keeps `.baileys_auth`); redeploying creates a new container.
+- **`restart: unless-stopped` in `compose.yaml`:** so the bot comes back after Docker daemon restarts (`apt upgrade`, reboot). A broken deploy restart-loops with Docker's backoff (up to 1 min) and shows as `Restarting` in `docker ps`. `docker compose start` brings a stopped bot back.
 - **A failing `ready` handler crashes the bot on purpose** (e.g. `getChatById(UNICHAT)`), so the failure is visible.
 - **`uniMates` is fixed at startup:** UniChat membership rarely changes and the owner restarts the bot when it does.
 
