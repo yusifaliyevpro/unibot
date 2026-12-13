@@ -13,11 +13,5 @@ allowBuilds:
   esbuild: false
 minimumReleaseAgeExclude:
   - dotenv@18.0.3
-  - baileys@7.2.0
-  - "@prisma/composer-cli@0.42.0"
-  - "@prisma/composer-prisma-cloud@0.42.0"
-  - "@prisma/composer@0.42.0"
   - baileys-core@0.6.1
   - libsignal@7.0.1
-  - prisma@8.0.0-rc.42
-  - protococktail@3.1057788672.0
