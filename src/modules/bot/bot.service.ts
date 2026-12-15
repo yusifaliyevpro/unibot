@@ -204,11 +204,11 @@ export class BotService implements OnModuleInit {
     }
   }
 
-  @Cron(SHIFT.scheduleCrons.beforeLastSlot, { timeZone: TIME_ZONE }) private async _1() {
+  @Cron(SHIFT.scheduleCrons.beforeLastSlot, { timeZone: TIME_ZONE }) async _1() {
     await this.sendDailySchedule("beforeLastSlot");
   }
 
-  @Cron(SHIFT.scheduleCrons.afterLastSlot, { timeZone: TIME_ZONE }) private async _2() {
+  @Cron(SHIFT.scheduleCrons.afterLastSlot, { timeZone: TIME_ZONE }) async _2() {
     await this.sendDailySchedule("afterLastSlot");
   }
 
@@ -223,13 +223,13 @@ export class BotService implements OnModuleInit {
     }
   }
 
-  @Cron(SHIFT.doorReminders[0].cron, { timeZone: TIME_ZONE }) private async _3() {
+  @Cron(SHIFT.doorReminders[0].cron, { timeZone: TIME_ZONE }) async _3() {
     await this.sendDoorNumber(SHIFT.doorReminders[0].lesson);
   }
-  @Cron(SHIFT.doorReminders[1].cron, { timeZone: TIME_ZONE }) private async _4() {
+  @Cron(SHIFT.doorReminders[1].cron, { timeZone: TIME_ZONE }) async _4() {
     await this.sendDoorNumber(SHIFT.doorReminders[1].lesson);
   }
-  @Cron(SHIFT.doorReminders[2].cron, { timeZone: TIME_ZONE }) private async _5() {
+  @Cron(SHIFT.doorReminders[2].cron, { timeZone: TIME_ZONE }) async _5() {
     await this.sendDoorNumber(SHIFT.doorReminders[2].lesson);
   }
 }
