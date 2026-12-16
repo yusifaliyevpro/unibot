@@ -20,5 +20,4 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 COPY --from=build /app/dist ./dist
 COPY 3sual.json ./
 ENV NODE_ENV=production
-EXPOSE 3000
 CMD ["node", "dist/main"]
