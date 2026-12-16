@@ -5,8 +5,6 @@ services:
     image: ghcr.io/yusifaliyevpro/unibot:latest
     container_name: unibot-container
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     env_file: .env
     # Keeps the WhatsApp session across deploys; delete the folder to re-link
     volumes:
