@@ -203,6 +203,7 @@ describe("hasActiveSession", () => {
     const { service } = setup();
     await expect(service.hasActiveSession(PLAYER)).resolves.toBe(true);
     await expect(service.hasActiveSession("999999999999999@lid")).resolves.toBe(false);
+    await expect(service.activeGameCount()).resolves.toBe(1);
   });
 
   test("queries the database only once", async () => {

@@ -1,9 +1,8 @@
 name: Docker image
 
+# Called by ci.yml after the checks pass on main
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -20,6 +19,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      # major.minor comes from package.json, the patch is one above the last published image
+      - name: Set version
+        id: version
+        shell: bash
+        run: |
+          IFS=. read -r major minor patch < <(jq -r .version package.json)
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:yusifaliyevpro/unibot:pull" | jq -r .token)
+          tags=$(curl -fsS -H "Authorization: Bearer $token" "https://ghcr.io/v2/yusifaliyevpro/unibot/tags/list?n=1000" | jq -r '.tags[]')
+          last=$(grep -E "^$major\.$minor\.[0-9]+$" <<< "$tags" | cut -d. -f3 | sort -n | tail -1 || true)
+          if [ -n "$last" ] && [ "$last" -ge "$patch" ]; then patch=$((last + 1)); fi
+          echo "version=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -42,12 +54,18 @@ jobs:
           push: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          # The sha tag allows rolling back to a specific commit
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+            COMMIT=${{ github.sha }}
+            BUILT_AT=${{ steps.version.outputs.built_at }}
+          # The version and sha tags allow rolling back
           tags: |
             ghcr.io/yusifaliyevpro/unibot:latest
+            ghcr.io/yusifaliyevpro/unibot:${{ steps.version.outputs.version }}
             ghcr.io/yusifaliyevpro/unibot:${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.description=WhatsApp bot for the AzTU class group
             org.opencontainers.image.licenses=AGPL-3.0-or-later

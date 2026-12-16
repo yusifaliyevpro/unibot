@@ -52,7 +52,7 @@ On first run, a QR code will appear in the terminal — scan it with WhatsApp to
 
 ## Running 24/7
 
-To keep the bot running continuously, you need a server with Docker. Every push to `main` builds an image and pushes it to GitHub Container Registry (`.github/workflows/image.yml`), so the server only downloads it and never builds or clones the repo.
+To keep the bot running continuously, you need a server with Docker. Every push to `main` that passes the checks builds an image and pushes it to GitHub Container Registry (`.github/workflows/image.yml`), so the server only downloads it and never builds or clones the repo.
 
 On a fork, change `yusifaliyevpro/unibot` in `compose.yaml` and the workflow to your own repo, and after the first workflow run make the package public in its GitHub package settings (or run `docker login ghcr.io` on the server).
 
@@ -75,6 +75,20 @@ Wait for the "Docker image" workflow on GitHub to finish, then on the server:
 cd ~/unibot
 docker compose pull && docker compose up -d && docker compose logs -f
 ```
+
+### Automatic updates
+
+To let the server check for a new image every 5 minutes, except between 09:00 and 18:00 so lessons aren't interrupted, run `crontab -e` on it and add:
+
+```cron
+*/5 0-8,18-23 * * * cd ~/unibot && [ -n "$(docker compose ps -q)" ] && { docker compose pull -q && docker compose up -d && docker image prune -f; } 2>&1 | logger -t unibot-deploy
+```
+
+The hours are in the server's time zone (`timedatectl` shows it). It also removes the replaced images, and does nothing while the image is unchanged or the bot is stopped with `docker compose stop`. `journalctl -t unibot-deploy` shows its log.
+
+### Versions
+
+Images are tagged `latest`, `<major>.<minor>.<patch>` and the commit sha. Major and minor come from `version` in `package.json`, and the patch goes up by one with every image, starting over when they change. The bot owner can send `/status` to see the running version and the last deploy. To roll back, replace `latest` with an older version in the server's `compose.yaml` and run `docker compose up -d`.
 
 **Notes:**
 

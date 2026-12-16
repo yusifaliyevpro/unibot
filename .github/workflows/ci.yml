@@ -6,6 +6,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
+  workflow_dispatch:
 
 env:
   DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/postgres"
@@ -15,9 +16,13 @@ jobs:
   quality:
     name: Checks
     runs-on: ubuntu-latest
+    outputs:
+      build-image: ${{ steps.changes.outputs.build-image }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -35,3 +40,23 @@ jobs:
 
       - name: Run checks
         run: pnpm check
+
+      # Docs and compose.yaml aren't part of the image, so pushes with only those don't build one
+      - name: Check if the image changed
+        id: changes
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -z "$BEFORE" ] || ! git diff --quiet "$BEFORE" HEAD -- . ':!*.md' ':!compose.yaml'; then
+            echo "build-image=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  image:
+    name: Docker image
+    needs: quality
+    if: needs.quality.outputs.build-image == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image.yml

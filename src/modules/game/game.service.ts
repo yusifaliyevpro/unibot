@@ -187,6 +187,10 @@ export class GameService {
     return (await this.activeChatIds()).has(chatId);
   }
 
+  async activeGameCount() {
+    return (await this.activeChatIds()).size;
+  }
+
   private async createGameSession(data: Parameters<PrismaService["createGameSession"]>[0]): Promise<GameSession> {
     const session = await this.prisma.createGameSession(data);
     (await this.activeChatIds()).add(session.chatId);

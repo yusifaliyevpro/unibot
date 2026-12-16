@@ -15,6 +15,7 @@ import client from "./client.js";
 import { handleAIGroupMention } from "./handlers/ai.handler.js";
 import { handleHelpBox } from "./handlers/help.handler.js";
 import { handleConvertToPDF } from "./handlers/pdf.handler.js";
+import { handleStatus, recordDeploy } from "./handlers/status.handler.js";
 import { handleSticker } from "./handlers/sticker.handler.js";
 
 @Injectable()
@@ -28,6 +29,7 @@ export class BotService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
+    recordDeploy();
     client.on("authenticated", () => {
       this.logger.log("AUTHENTICATED");
     });
@@ -142,6 +144,12 @@ export class BotService implements OnModuleInit {
             if (!msg.hasQuotedMsg) return await msg.reply("You must send it as reply to a document");
             const quotedmsg = await msg.getQuotedMessage();
             await handleConvertToPDF(quotedmsg, msg);
+          }
+
+          // Send the running version and deploy info
+          if (commands.isStatus && isBotOwner) {
+            await sendStateTyping();
+            await handleStatus(msg, await this.gameService.activeGameCount());
           }
 
           // Echo Message

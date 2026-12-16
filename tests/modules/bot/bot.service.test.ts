@@ -9,6 +9,7 @@ import client from "../../../src/modules/bot/client.ts";
 import { handleAIGroupMention } from "../../../src/modules/bot/handlers/ai.handler.ts";
 import { handleHelpBox } from "../../../src/modules/bot/handlers/help.handler.ts";
 import { handleConvertToPDF } from "../../../src/modules/bot/handlers/pdf.handler.ts";
+import { handleStatus, recordDeploy } from "../../../src/modules/bot/handlers/status.handler.ts";
 import { handleSticker } from "../../../src/modules/bot/handlers/sticker.handler.ts";
 import type { GoogleCalendarService } from "../../../src/modules/calendar/calendar.service.ts";
 import type { GameService } from "../../../src/modules/game/game.service.ts";
@@ -19,6 +20,7 @@ import { type FakeChat, fakeChat, fakeMessage } from "../../fakes.ts";
 vi.mock(import("../../../src/modules/bot/handlers/ai.handler.ts"), () => ({ handleAIGroupMention: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/help.handler.ts"), () => ({ handleHelpBox: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/pdf.handler.ts"), () => ({ handleConvertToPDF: vi.fn() }));
+vi.mock(import("../../../src/modules/bot/handlers/status.handler.ts"), () => ({ handleStatus: vi.fn(), recordDeploy: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/sticker.handler.ts"), () => ({ handleSticker: vi.fn() }));
 vi.mock(import("../../../src/prisma.service.ts"), () => ({ PrismaService: class {} }) as never);
 
@@ -39,7 +41,12 @@ const uniChat = fakeChat({
   ],
 });
 
-let game: { hasActiveSession: ReturnType<typeof vi.fn>; handleGame: ReturnType<typeof vi.fn>; handleGameStart: ReturnType<typeof vi.fn> };
+let game: {
+  hasActiveSession: ReturnType<typeof vi.fn>;
+  activeGameCount: ReturnType<typeof vi.fn>;
+  handleGame: ReturnType<typeof vi.fn>;
+  handleGameStart: ReturnType<typeof vi.fn>;
+};
 let schedule: {
   sendSchedule: ReturnType<typeof vi.fn>;
   sendDaySchedule: ReturnType<typeof vi.fn>;
@@ -67,8 +74,15 @@ beforeEach(() => {
   vi.mocked(handleHelpBox).mockReset();
   vi.mocked(handleConvertToPDF).mockReset();
   vi.mocked(handleSticker).mockReset();
+  vi.mocked(handleStatus).mockReset();
+  vi.mocked(recordDeploy).mockReset();
   uniChat.sendMessage.mockClear();
-  game = { hasActiveSession: vi.fn(async () => false), handleGame: vi.fn(), handleGameStart: vi.fn() };
+  game = {
+    hasActiveSession: vi.fn(async () => false),
+    activeGameCount: vi.fn(async () => 2),
+    handleGame: vi.fn(),
+    handleGameStart: vi.fn(),
+  };
   schedule = {
     sendSchedule: vi.fn(),
     sendDaySchedule: vi.fn(),
@@ -100,6 +114,11 @@ describe("client lifecycle", () => {
     await start();
     expect(client.initialize).toHaveBeenCalledOnce();
     expect(client.sendPresenceAvailable).toHaveBeenCalledOnce();
+  });
+
+  test("records the deploy time on startup", async () => {
+    await start();
+    expect(recordDeploy).toHaveBeenCalledOnce();
   });
 
   test("re-initializes after a disconnect", async () => {
@@ -350,6 +369,14 @@ describe("message routing", () => {
     });
 
     test.for([
+      ["in a group", { author: BOT_OWNER }],
+      ["in private", { from: BOT_OWNER }],
+    ] as const)("/status from the bot owner %s reports the status", async ([, init]) => {
+      const { msg } = await receive({ body: "/status", ...init });
+      expect(handleStatus).toHaveBeenCalledExactlyOnceWith(msg, 2);
+    });
+
+    test.for([
       ["/echo Hello *everyone*", "Hello *everyone*"],
       ["/ECHO Loud", "Loud"],
     ])("%j from the bot owner echoes %j", async ([body, expected]) => {
@@ -361,13 +388,14 @@ describe("message routing", () => {
       ["a group admin", { author: ADMIN }],
       ["a group mate", { author: MATE }],
       ["a stranger in private", { from: STRANGER }],
-    ] as const)("/echo and /confirm are ignored for %s", async ([, init]) => {
-      for (const body of ["/echo hacked", "/confirm"]) {
+    ] as const)("/echo, /confirm and /status are ignored for %s", async ([, init]) => {
+      for (const body of ["/echo hacked", "/confirm", "/status"]) {
         const { msg, chat } = await receive({ body, ...init });
         expect(msg.reply).not.toHaveBeenCalled();
         expect(msg.react).not.toHaveBeenCalled();
         expect(chat.sendMessage).not.toHaveBeenCalledWith("hacked", expect.anything());
       }
+      expect(handleStatus).not.toHaveBeenCalled();
     });
   });
 

@@ -20,4 +20,7 @@ RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
 COPY --from=build /app/dist ./dist
 COPY 3sual.json ./
 ENV NODE_ENV=production
+# Shown by /status; last, so a new version doesn't invalidate the cached layers
+ARG VERSION COMMIT BUILT_AT
+ENV UNIBOT_VERSION=$VERSION UNIBOT_COMMIT=$COMMIT UNIBOT_BUILT_AT=$BUILT_AT
 CMD ["node", "dist/main"]
