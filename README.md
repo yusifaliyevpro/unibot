@@ -76,15 +76,7 @@ cd ~/unibot
 docker compose pull && docker compose up -d && docker compose logs -f
 ```
 
-### Automatic updates
-
-To let the server check for a new image every 5 minutes, except between 09:00 and 18:00 so lessons aren't interrupted, run `crontab -e` on it and add:
-
-```cron
-*/5 0-8,18-23 * * * cd ~/unibot && [ -n "$(docker compose ps -q)" ] && { docker compose pull -q && docker compose up -d && docker image prune -f; } 2>&1 | logger -t unibot-deploy
-```
-
-The hours are in the server's time zone (`timedatectl` shows it). It also removes the replaced images, and does nothing while the image is unchanged or the bot is stopped with `docker compose stop`. `journalctl -t unibot-deploy` shows its log.
+Updates are manual on purpose: a Baileys update can break the saved WhatsApp session, so watch the logs until it's connected, then check `/status`.
 
 ### Versions
 
