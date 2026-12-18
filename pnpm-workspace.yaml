@@ -5,7 +5,7 @@ minimumReleaseAgeExcludePrune: true
 trustPolicy: "no-downgrade"
 trustPolicyExcludePrune: true
 trustPolicyExclude:
-  - "@vercel/detect-agent@1.2.7"
+  - "@vercel/**"
 allowBuilds:
   "@swc/core": true
   baileys: true
@@ -15,4 +15,4 @@ minimumReleaseAgeExclude:
   - dotenv@18.0.3
   - baileys-core@0.6.1
   - libsignal@7.0.1
-  - baileys@7.2.3
+  - baileys@7.2.4
