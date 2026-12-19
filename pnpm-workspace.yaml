@@ -16,3 +16,10 @@ minimumReleaseAgeExclude:
   - baileys-core@0.6.1
   - libsignal@7.0.1
   - baileys@7.2.4
+permissions:
+  "@prisma/orm-postgres":
+    skills: true
+  ai:
+    skills: true
+  prisma:
+    skills: true
