@@ -1,4 +1,4 @@
-import type { Scalars } from "@prisma/orm-postgres/family-contract/types";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 import type { CreateInput } from "@prisma/orm-postgres/orm-client";
 import type { Contract, Models } from "./contract.d.ts";
 import { db } from "./db.ts";
