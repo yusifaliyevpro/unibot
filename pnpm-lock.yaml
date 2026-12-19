@@ -192,29 +192,29 @@ importers:
         specifier: 20.2.0
         version: 20.2.0
       '@nestjs/common':
-        specifier: 12.7.2
-        version: 12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.3
+        version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/config':
         specifier: 12.1.1
-        version: 12.1.1(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(rxjs@7.8.2)
+        version: 12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(rxjs@7.8.2)
       '@nestjs/core':
-        specifier: 12.7.2
-        version: 12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+        specifier: 12.7.3
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/platform-express':
-        specifier: 12.7.2
-        version: 12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.2)(rxjs@7.8.2)
+        specifier: 12.7.3
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)(rxjs@7.8.2)
       '@nestjs/schedule':
         specifier: 12.0.4
-        version: 12.0.4(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.2)
+        version: 12.0.4(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)
       '@openrouter/ai-sdk-provider':
         specifier: 3.1.0
-        version: 3.1.0(ai@7.1.10(zod@4.6.7))(zod@4.6.7)
+        version: 3.1.0(ai@7.1.14(zod@4.6.7))(zod@4.6.7)
       '@prisma/orm-postgres':
         specifier: 8.0.0-rc.29
         version: 8.0.0-rc.29(79ced8e2f09155088dcaba68b49c18b2)
       ai:
-        specifier: 7.1.10
-        version: 7.1.10(zod@4.6.7)
+        specifier: 7.1.14
+        version: 7.1.14(zod@4.6.7)
       axios:
         specifier: 1.22.0
         version: 1.22.0(debug@4.4.3)
@@ -289,20 +289,20 @@ packages:
     resolution: {integrity: sha512-ZvwGfMlGa0mGK5HpPAdTTlsaeKKPLEbVfAeLsHr7YAQ6NO7cVkbxaPqV3Ng8dpq4mNj5Ah0Y1Q80uTjLb0Qf+A==}
     engines: {node: '>= 10.13.0', npm: '>= 5.6.0'}
 
-  '@ai-sdk/gateway@4.0.172':
-    resolution: {integrity: sha512-vYiZJE92ZOJUB9F5s5sCN8UpWeBKhGIyRO63aq35OmTaPKDdJHof66mOevmddPrlbKjXp7XT2W97itm+0ZhtAw==}
+  '@ai-sdk/gateway@4.0.175':
+    resolution: {integrity: sha512-2vp2xuRxAwXhM9xt3MI5ZW0btXgLO35NQuSbtHw20OBoCy7e5Eiv6zYD6BY26EQL9zEE4alCm8arZnVlpj5SnA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider-utils@5.0.94':
-    resolution: {integrity: sha512-ssahqh7KLM2iph6modE1FEYnkL2gV9L4vk9Gp9CEU3RwQCxWpvVjM5EnPRkcTNMwT4I2xjQvVnEF0UJpRMRXIQ==}
+  '@ai-sdk/provider-utils@5.0.96':
+    resolution: {integrity: sha512-/Yj9xAWB2n/hC5PGYnQZJwahxo0Q5/oTbyX59AC8bscProOFbJ9flhFHHy0iaY/bWifKSziaeZYeimqn0EY5Rg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider@4.0.42':
-    resolution: {integrity: sha512-hfYfaDo18341zYMhsVHZdM6B0RpLxts4Cc45855/PI+LGRVIbebPvpqpsbGtHpMOsL3hMHw8EKDG+wXPinl0vw==}
+  '@ai-sdk/provider@4.0.43':
+    resolution: {integrity: sha512-DjOYOdZ3dzi5aexmgNpea2TXVOCFqgnfpMmOovSzo8QOXwVLHI4PiG6Xm6YPL283bcPzJ/lfv1QTtdD0HnzTmg==}
     engines: {node: '>=22'}
 
   '@alchemy.run/node-utils@2.0.0-beta.88':
@@ -989,8 +989,8 @@ packages:
       webpack-node-externals:
         optional: true
 
-  '@nestjs/common@12.7.2':
-    resolution: {integrity: sha512-ixYeoVcHczGv77+LmNLxo452TKOxBGkXC0nTcsPPWOM+NNdwUeASwIhRmth3CHTwP/GiTenTbWvrfUwtXM6CUQ==}
+  '@nestjs/common@12.7.3':
+    resolution: {integrity: sha512-tCrm80KNTHXK06E9pbxdv3kK92+7JINoNvhWZKuxlo4aNeEARnWJGe2YjOdqvq8Ucq0h3PtaxZJX8wc9544Oqw==}
     peerDependencies:
       class-transformer: '>=0.4.1'
       class-validator: '>=0.13.2'
@@ -1008,8 +1008,8 @@ packages:
       '@nestjs/common': ^11.0.0 || ^12.0.0
       rxjs: ^7.1.0
 
-  '@nestjs/core@12.7.2':
-    resolution: {integrity: sha512-6cEGT7QCZ7BsILxHaKG2LHU5+ICENLI7BN83vvUmpyWpXJJSxjCP69QIWe10pNzOtFOcQ1asmNi3WLanI30V/g==}
+  '@nestjs/core@12.7.3':
+    resolution: {integrity: sha512-qIKieCf+WU9uGtAeTYZiHlhAxnlSnqwbXsxhRSeBRtG9pU6OIf8cQ3trJaUdmzs/vKvD+8NS/lEfZmj2CpEOQA==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@nestjs/common': ^12.0.0
@@ -1026,8 +1026,8 @@ packages:
       '@nestjs/websockets':
         optional: true
 
-  '@nestjs/platform-express@12.7.2':
-    resolution: {integrity: sha512-3fSr3OwqINHJuIg0zd+V6/2aOLnfFyj0HNnej9k4t1nvHTqjVHd/KBOu9q3wavpgCm2HIzGWTahkPsqPSG/sXA==}
+  '@nestjs/platform-express@12.7.3':
+    resolution: {integrity: sha512-tXDUvgwtvevn+8Z4qgkVYw01YBHg7A22gnE5TtYY7cfL81WHk7EDGt4j2Jatb7i0rLVqrzcKD8Lw0f/yE8MhLA==}
     peerDependencies:
       '@nestjs/common': ^12.0.0
       '@nestjs/core': ^12.0.0
@@ -1974,8 +1974,8 @@ packages:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
 
-  ai@7.1.10:
-    resolution: {integrity: sha512-jbWgVecrlALlgvVU5gU9tlk4+5uDnXozj8qyLbVgDHbLMrZRQjOFVHFC3Mg+AR8My3mBJ26+bih/xxVEJFVkOg==}
+  ai@7.1.14:
+    resolution: {integrity: sha512-2TSXDKTcXNNyoxPfvHw+5u1ujneTTbfisU/uP3T3sqdUJBJ7bG7JQI/uoR5u3rK4TIyj6s20zTzYHHgRf0wpBg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -4101,22 +4101,22 @@ snapshots:
       - debug
       - supports-color
 
-  '@ai-sdk/gateway@4.0.172(zod@4.6.7)':
+  '@ai-sdk/gateway@4.0.175(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/provider': 4.0.42
-      '@ai-sdk/provider-utils': 5.0.94(zod@4.6.7)
+      '@ai-sdk/provider': 4.0.43
+      '@ai-sdk/provider-utils': 5.0.96(zod@4.6.7)
       '@vercel/oidc': 6.0.3
       zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.94(zod@4.6.7)':
+  '@ai-sdk/provider-utils@5.0.96(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/provider': 4.0.42
+      '@ai-sdk/provider': 4.0.43
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.1
       zod: 4.6.7
 
-  '@ai-sdk/provider@4.0.42':
+  '@ai-sdk/provider@4.0.43':
     dependencies:
       json-schema: 0.4.0
 
@@ -4677,7 +4677,7 @@ snapshots:
       - '@types/node'
       - prettier
 
-  '@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@standard-schema/spec': 1.1.0
       file-type: 22.3.0
@@ -4690,18 +4690,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@nestjs/config@12.1.1(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(rxjs@7.8.2)':
+  '@nestjs/config@12.1.1(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(rxjs@7.8.2)':
     dependencies:
-      '@nestjs/common': 12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/common': 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@standard-schema/spec': 1.1.0
       dotenv: 18.0.3
       dotenv-expand: 13.0.0
       es-toolkit: 1.53.1
       rxjs: 7.8.2
 
-  '@nestjs/core@12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/core@12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
-      '@nestjs/common': 12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/common': 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@standard-schema/spec': 1.1.0
       fast-safe-stringify: 2.1.1
       iterare: 1.2.1
@@ -4711,12 +4711,12 @@ snapshots:
       tslib: 2.9.1
       uid: 2.0.2
     optionalDependencies:
-      '@nestjs/platform-express': 12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.2)(rxjs@7.8.2)
+      '@nestjs/platform-express': 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)(rxjs@7.8.2)
 
-  '@nestjs/platform-express@12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.2)(rxjs@7.8.2)':
+  '@nestjs/platform-express@12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)(rxjs@7.8.2)':
     dependencies:
-      '@nestjs/common': 12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/common': 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       cors: 2.8.6
       express: 5.3.0
       multer: 2.5.0
@@ -4726,10 +4726,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@nestjs/schedule@12.0.4(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.2)':
+  '@nestjs/schedule@12.0.4(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.7.3)':
     dependencies:
-      '@nestjs/common': 12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core': 12.7.2(@nestjs/common@12.7.2(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/common': 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core': 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       cron: 4.4.0
 
   '@nestjs/schematics@12.0.17(chokidar@5.0.0)(prettier@3.10.1)(typescript@6.0.3)':
@@ -4747,9 +4747,9 @@ snapshots:
 
   '@noble/hashes@2.4.0': {}
 
-  '@openrouter/ai-sdk-provider@3.1.0(ai@7.1.10(zod@4.6.7))(zod@4.6.7)':
+  '@openrouter/ai-sdk-provider@3.1.0(ai@7.1.14(zod@4.6.7))(zod@4.6.7)':
     dependencies:
-      ai: 7.1.10(zod@4.6.7)
+      ai: 7.1.14(zod@4.6.7)
       zod: 4.6.7
 
   '@oxc-project/types@0.156.0': {}
@@ -5484,11 +5484,11 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  ai@7.1.10(zod@4.6.7):
+  ai@7.1.14(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.172(zod@4.6.7)
-      '@ai-sdk/provider': 4.0.42
-      '@ai-sdk/provider-utils': 5.0.94(zod@4.6.7)
+      '@ai-sdk/gateway': 4.0.175(zod@4.6.7)
+      '@ai-sdk/provider': 4.0.43
+      '@ai-sdk/provider-utils': 5.0.96(zod@4.6.7)
       zod: 4.6.7
 
   ajv-formats@3.0.1:
