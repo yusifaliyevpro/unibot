@@ -13,7 +13,7 @@ import { GameService } from "../game/game.service.js";
 import { ScheduleService } from "../schedule/schedule.service.js";
 import client from "./client.js";
 import { handleAIGroupMention } from "./handlers/ai.handler.js";
-import { handleHelpBox } from "./handlers/help.handler.js";
+import { handleHelpBox, handleMenu } from "./handlers/help.handler.js";
 import { handleConvertToPDF } from "./handlers/pdf.handler.js";
 import { handleStatus, recordDeploy } from "./handlers/status.handler.js";
 import { handleSticker } from "./handlers/sticker.handler.js";
@@ -113,6 +113,12 @@ export class BotService implements OnModuleInit {
           if (commands.isHelp) {
             await sendStateTyping();
             await handleHelpBox(chat, msg, isGroupMateOrChat);
+          }
+
+          // Send the command menu
+          if (commands.isMenu) {
+            await sendStateTyping();
+            await handleMenu(chat, msg, isGroupMateOrChat);
           }
 
           // Sending Schedule

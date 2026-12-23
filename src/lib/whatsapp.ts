@@ -7,6 +7,7 @@ import {
   DisconnectReason,
   downloadMediaMessage,
   getContentType,
+  getInteractiveResponse,
   type GroupMetadata,
   isJidGroup,
   isJidNewsletter,
@@ -71,7 +72,18 @@ export const MessageTypes = {
 } as const;
 export type MessageTypes = (typeof MessageTypes)[keyof typeof MessageTypes];
 
+/** Tapping one sends its `id` back as the message body, so ids are commands like "/schedule 3" */
+export type Button = { id: string; text: string };
+export type ListMenu = {
+  buttonText: string;
+  sections: { title: string; rows: { id: string; title: string; description?: string }[] }[];
+};
+
 export type MessageSendOptions = {
+  /** Reply buttons under a text message, at most 10 */
+  buttons?: Button[];
+  /** Menu opened by a button under a text message, can't be combined with `buttons` */
+  list?: ListMenu;
   /** no-op: Baileys doesn't generate link previews without link-preview-js */
   linkPreview?: boolean;
   caption?: string;
@@ -186,7 +198,14 @@ export class Message {
 
     this.id = { _serialized: key.id ?? "", id: key.id ?? "", fromMe: !!key.fromMe, remote: from };
     this.type = getMessageType(content);
-    this.body = content?.conversation || content?.extendedTextMessage?.text || inner?.caption || "";
+    this.body =
+      getInteractiveResponse(content)?.id ||
+      content?.conversation ||
+      content?.extendedTextMessage?.text ||
+      content?.interactiveMessage?.body?.text ||
+      content?.listMessage?.description ||
+      inner?.caption ||
+      "";
     this.hasMedia = !([MessageTypes.TEXT, MessageTypes.UNKNOWN] as MessageTypes[]).includes(this.type);
     this.hasQuotedMsg = !!inner?.contextInfo?.quotedMessage;
     this.size = toNumber(inner?.fileLength);
@@ -260,9 +279,12 @@ export class Message {
 }
 
 function getMessageType(content: WAMessageContent | undefined): MessageTypes {
+  if (getInteractiveResponse(content)?.id) return MessageTypes.TEXT;
   switch (getContentType(content)) {
     case "conversation":
     case "extendedTextMessage":
+    case "interactiveMessage":
+    case "listMessage":
       return MessageTypes.TEXT;
     case "imageMessage":
       return MessageTypes.IMAGE;
@@ -309,7 +331,12 @@ async function toStickerWebp(buffer: Buffer, options: MessageSendOptions) {
 async function toMessageContent(content: string | MessageMedia, options: MessageSendOptions): Promise<AnyMessageContent> {
   const media = content instanceof MessageMedia ? content : options.media;
   const caption = typeof content === "string" ? content : options.caption;
-  if (!media) return { text: caption ?? "" };
+  if (!media) {
+    const body = caption ?? "";
+    if (options.list) return { list: { body, ...options.list } };
+    if (options.buttons) return { replyButtons: { body, buttons: options.buttons } };
+    return { text: body };
+  }
 
   const buffer = Buffer.from(media.data, "base64");
   const { mimetype } = media;

@@ -146,6 +146,7 @@ const links = `
 
 const builtInCommands = `
 - /help @[az|en] — Helpbox
+- /menu @[az|en] — Command menu
 - /s — Image/Text to sticker
 - /pdf - Anything to PDF
 - /start — Starting an Intellectual Game

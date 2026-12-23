@@ -44,6 +44,39 @@ export function formatUptime(seconds: number) {
   );
 }
 
+const IMAGE = "yusifaliyevpro/unibot";
+
+async function fetchJson<T>(url: string, headers?: Record<string, string>) {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error(`${response.status} ${url}`);
+  return (await response.json()) as T;
+}
+
+const compareVersions = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
+
+/** Highest version published to GHCR; the image is public, but its registry still wants an anonymous token */
+async function latestVersion() {
+  const { token } = await fetchJson<{ token: string }>(`https://ghcr.io/token?scope=repository:${IMAGE}:pull`);
+  const { tags } = await fetchJson<{ tags: string[] }>(`https://ghcr.io/v2/${IMAGE}/tags/list?n=1000`, {
+    Authorization: `Bearer ${token}`,
+  });
+  return tags
+    .filter((tag) => /^\d+\.\d+\.\d+$/.test(tag))
+    .toSorted(compareVersions)
+    .at(-1);
+}
+
+async function updateLine(version: string) {
+  try {
+    const latest = await latestVersion();
+    if (!latest) throw new Error("No published version found");
+    return compareVersions(latest, version) > 0 ? `🆕 New version to deploy: *v${latest}*` : "✅ Up to date";
+  } catch (error) {
+    console.error("Failed to check for a new version", error);
+    return "⚠️ Couldn't check for a new version";
+  }
+}
+
 export async function handleStatus(msg: Message, activeGames: number) {
   // Set by the Docker build (image.yml), missing when running locally
   const { UNIBOT_VERSION: version, UNIBOT_COMMIT: commit, UNIBOT_BUILT_AT: builtAt } = process.env;
@@ -51,6 +84,7 @@ export async function handleStatus(msg: Message, activeGames: number) {
     "🤖 *UniBot status*",
     "",
     `🏷 Version: ${version ? `*v${version}*` : "*dev*"}${commit ? ` (${commit.slice(0, 7)})` : ""}`,
+    ...(version ? [await updateLine(version)] : []),
     `🔨 Built: ${formatTime(builtAt)}`,
     `🚀 Deployed: ${formatTime(deployedAt())}`,
     `⏱ Uptime: ${formatUptime(process.uptime())}`,

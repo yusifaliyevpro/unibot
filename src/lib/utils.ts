@@ -26,6 +26,7 @@ export const commands = {
   isLower: "/lower",
   // isClear: "/clear",
   isHelp: "/help",
+  isMenu: "/menu",
   // isCat: "/cat",
   // isAddTask: "/add",
   // isTasks: "/tasks",

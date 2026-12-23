@@ -6,7 +6,7 @@ import { gamePackages } from "../../3sual.js";
 import { ENV } from "../../lib/env.js";
 import { sendErrorLog, sendLog } from "../../lib/logger.ts";
 import { gameMsgs, LogMessages } from "../../lib/logger_messages.ts";
-import { getCommand, hasPhrase } from "../../lib/utils.js";
+import { commands, getCommand, hasPhrase } from "../../lib/utils.js";
 import { type Chat, type GroupChat, type Message, MessageMedia } from "../../lib/whatsapp.ts";
 import client from "../../modules/bot/client.js";
 import { PrismaService } from "../../prisma.service.ts";
@@ -29,6 +29,11 @@ export class GameService {
       const question = gamePackage.questions[session.lastQuestion];
       const sendAnswer = async (to: Message = msg) => await to.reply(this.answerText(question), undefined, { linkPreview: false });
 
+      // Buttons of earlier questions and games stay tappable
+      const button = parseButton(msg.body);
+      if (button && (button.sessionId !== session.id || (isPass && button.question !== session.lastQuestion)))
+        return await msg.reply(gameMsgs.OLD_BUTTON);
+
       // Messages are handled concurrently, so only the first one to move past the question may act on it
       const claimQuestion = (isCorrect: boolean) => this.prisma.claimQuestion(session, isCorrect);
 
@@ -39,7 +44,7 @@ export class GameService {
           return await this.sendStats(chat, msg, session, questionCount, session.numberOfCorrectAnswers + Number(isCorrect));
         }
         await sendStateTyping();
-        await this.sendQuestion(chat, gamePackage.questions[session.lastQuestion + 1], session.lastQuestion + 2);
+        await this.sendQuestion(chat, session, session.lastQuestion + 1);
       };
 
       if (isAdmin && msg.hasQuotedMsg && isRight) {
@@ -120,7 +125,7 @@ export class GameService {
         { linkPreview: false },
       );
 
-      await this.sendQuestion(chat, gamePackage.questions[session.lastQuestion], session.lastQuestion + 1);
+      await this.sendQuestion(chat, session, session.lastQuestion);
 
       await msg.react("🏓");
 
@@ -151,12 +156,19 @@ export class GameService {
     await msg.reply(gameMsgs.FINISHED);
   }
 
-  private async sendQuestion(chat: Chat, question: Question, number: number) {
-    let questionText = `${number}. ${question.question.trim()}`;
+  private async sendQuestion(chat: Chat, session: GameSession, index: number) {
+    const question = gamePackages[session.packageIndex].questions[index];
+    let questionText = `${index + 1}. ${question.question.trim()}`;
     const { rekvizit } = question;
     if (rekvizit?.text) questionText = `_*Rekvizit:*_ ${rekvizit.rekvizit.trim()}\n\n${questionText}`;
     else if (rekvizit) await chat.sendMessage(await MessageMedia.fromUrl(`https://api.3sual.az/images/${rekvizit.rekvizit}`));
-    await chat.sendMessage(questionText, { linkPreview: false });
+    await chat.sendMessage(questionText, {
+      linkPreview: false,
+      buttons: [
+        { id: buttonId(commands.isPass, session.id, index), text: "⏭ Pass" },
+        { id: buttonId(commands.isQuit, session.id, index), text: "🛑 Quit" },
+      ],
+    });
   }
 
   private answerText(question: Question) {
@@ -223,6 +235,14 @@ Bu cavab doğru hesab oluna bilərmi?`,
 }
 
 type Question = (typeof gamePackages)[number]["questions"][number];
+
+/** "/pass #<session id>:<question index>", so a tap can be matched to the question it was sent with */
+const buttonId = (command: string, sessionId: string, question: number) => `${command} #${sessionId}:${question}`;
+
+function parseButton(body: string) {
+  const match = body.match(/^\/\w+ #([\w-]+):(\d+)$/);
+  return match && { sessionId: match[1], question: Number(match[2]) };
+}
 
 const answerVerificationSchema = z.object({ correct: z.boolean() });
 

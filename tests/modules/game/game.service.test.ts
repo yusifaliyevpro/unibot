@@ -3,6 +3,7 @@ import { generateText } from "ai";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { groups } from "../../../src/lib/constants.ts";
 import { gameMsgs } from "../../../src/lib/logger_messages.ts";
+import type { MessageSendOptions } from "../../../src/lib/whatsapp.ts";
 import client from "../../../src/modules/bot/client.ts";
 import { GameService } from "../../../src/modules/game/game.service.ts";
 import type { PrismaService } from "../../../src/prisma.service.ts";
@@ -132,7 +133,16 @@ describe("handleGameStart", () => {
         'Siz *7* nömrəli, "Payız kuboku" adlı paketi oynayırsınız.\n\nBu Paket *3* sualdan ibarətdir.\n*Redaktorlar*: Aysel, Vüsal\nPaket linki: https://3sual.az/package/7',
         { linkPreview: false },
       ],
-      ["1. Paytaxt?", { linkPreview: false }],
+      [
+        "1. Paytaxt?",
+        {
+          linkPreview: false,
+          buttons: [
+            { id: "/pass #session-1:0", text: "⏭ Pass" },
+            { id: "/quit #session-1:0", text: "🛑 Quit" },
+          ],
+        },
+      ],
     ]);
     expect(msg.react).toHaveBeenCalledWith("🏓");
     expect(client.sendMessage).toHaveBeenCalledWith(groups.LOG, expect.stringContaining("*NEW_GAME*"));
@@ -419,6 +429,50 @@ describe("handleGame", () => {
 
     expect(playerAnswer.react).not.toHaveBeenCalled();
     expect(session().lastQuestion).toBe(0);
+  });
+
+  describe("buttons", () => {
+    test("Pass moves on, and the next question gets its own buttons", async () => {
+      const { service, chat, answer, session } = setup();
+      await service.handleGame(answer("/pass #s1:0"), chat, false);
+      expect(session().lastQuestion).toBe(1);
+      const options = chat.sendMessage.mock.calls.at(-1)![1] as MessageSendOptions;
+      expect(options.buttons?.map(({ id }) => id)).toEqual(["/pass #s1:1", "/quit #s1:1"]);
+    });
+
+    test("Quit works from an earlier question of the same game", async () => {
+      const { service, chat, answer, session } = setup({ lastQuestion: 1 });
+      await service.handleGame(answer("/quit #s1:0"), chat, false);
+      expect(session().isActive).toBe(false);
+    });
+
+    test("Quit is still for group admins only", async () => {
+      const { service, chat, answer, session } = setup({ isGroup: true });
+      const msg = answer("/quit #s1:0");
+      await service.handleGame(msg, chat, false);
+      expect(msg.reply.mock.calls).toEqual([[gameMsgs.ONLY_ADMINS_CAN_QUIT]]);
+      expect(session().isActive).toBe(true);
+    });
+
+    test.for([
+      ["Pass of an earlier question", "/pass #s1:0"],
+      ["Pass of an earlier game", "/pass #s0:1"],
+      ["Quit of an earlier game", "/quit #s0:1"],
+    ])("%s changes nothing", async ([, body]) => {
+      const { service, chat, answer, session } = setup({ lastQuestion: 1 });
+      const msg = answer(body);
+      await service.handleGame(msg, chat, true);
+      expect(msg.reply.mock.calls).toEqual([[gameMsgs.OLD_BUTTON]]);
+      expect(chat.sendMessage).not.toHaveBeenCalled();
+      expect(session()).toMatchObject({ lastQuestion: 1, isActive: true });
+    });
+
+    test("tapping Pass twice skips one question", async () => {
+      const { service, chat, answer, session } = setup({ isGroup: true });
+      await Promise.all([1, 2].map(() => service.handleGame(answer("/pass #s1:0"), chat, false)));
+      expect(session().lastQuestion).toBe(1);
+      expect(texts(chat)).toHaveLength(1);
+    });
   });
 
   describe("on the last question", () => {

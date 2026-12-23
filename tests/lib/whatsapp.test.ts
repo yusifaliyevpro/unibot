@@ -3,11 +3,19 @@ import { existsSync } from "node:fs";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type AnyMessageContent, downloadMediaMessage, makeWASocket, proto, useMultiFileAuthState, type WAMessage } from "baileys";
+import {
+  type AnyMessageContent,
+  downloadMediaMessage,
+  generateWAMessageContent,
+  makeWASocket,
+  proto,
+  useMultiFileAuthState,
+  type WAMessage,
+} from "baileys";
 import webp from "node-webpmux";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from "vitest";
-import { Client, GroupChat, LocalAuth, type Message, MessageMedia } from "../../src/lib/whatsapp.ts";
+import { Client, GroupChat, LocalAuth, type Message, MessageMedia, type MessageSendOptions } from "../../src/lib/whatsapp.ts";
 
 vi.mock(import("baileys"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -622,6 +630,52 @@ describe("sending", () => {
     await (await client.getChatById(GROUP)).sendStateTyping();
     await client.sendPresenceAvailable();
     expect(sock().sendPresenceUpdate.mock.calls).toEqual([["composing", GROUP], ["available"]]);
+  });
+});
+
+// Builds the message with the real Baileys, so an invalid payload fails here
+const buildForReal = () =>
+  sock().sendMessage.mockImplementation(async (jid, content) => ({
+    key: { remoteJid: jid, id: "MENU", fromMe: true },
+    message: await generateWAMessageContent(content, { upload: vi.fn() } as never),
+    messageTimestamp: NOW_S,
+  }));
+
+describe("buttons and lists", () => {
+  const buttons = [
+    { id: "/schedule", text: "Today" },
+    { id: "/schedule /tomorrow", text: "Tomorrow" },
+  ];
+  const list = { buttonText: "Pick", sections: [{ title: "Upper", rows: [{ id: "/schedule 1 /upper", title: "Monday" }] }] };
+
+  test.for([
+    ["buttons", { buttons }, { replyButtons: { body: "Which day?", buttons } }],
+    ["a list", { list }, { list: { body: "Which day?", ...list } }],
+  ] as const)("sends %s and can read the text back", async ([, options, payload]) => {
+    const client = await connectedClient();
+    buildForReal();
+
+    const sent = await client.sendMessage(GROUP, "Which day?", options as MessageSendOptions);
+
+    expect(sock().sendMessage.mock.calls[0][1]).toEqual(payload);
+    expect(sent).toMatchObject({ body: "Which day?", type: "chat", hasMedia: false });
+  });
+
+  const contextInfo = { stanzaId: "MENU", participant: BOT_LID, quotedMessage: { conversation: "Which day?" } };
+  test.for<[string, WAMessage["message"]]>([
+    ["button", { templateButtonReplyMessage: { selectedId: "/schedule 1 /upper", selectedDisplayText: "Monday", contextInfo } }],
+    ["older button", { buttonsResponseMessage: { selectedButtonId: "/schedule 1 /upper", contextInfo } }],
+    ["list row", { listResponseMessage: { title: "Monday", singleSelectReply: { selectedRowId: "/schedule 1 /upper" }, contextInfo } }],
+  ])("a tapped %s arrives as its command", async ([, message]) => {
+    const client = await connectedClient();
+    const [msg] = await deliver(client, [incoming({ jid: GROUP, participant: ALI_LID, message })]);
+    expect(msg).toMatchObject({ body: "/schedule 1 /upper", type: "chat", from: GROUP, author: ALI_LID, hasQuotedMsg: true });
+  });
+
+  test("a tap without an id is ignored", async () => {
+    const client = await connectedClient();
+    const message = { interactiveResponseMessage: { nativeFlowResponseMessage: { name: "form", paramsJson: "{}" } } };
+    expect(await deliver(client, [incoming({ message })])).toEqual([]);
   });
 });
 

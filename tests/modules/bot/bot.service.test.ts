@@ -7,7 +7,7 @@ import type { Message } from "../../../src/lib/whatsapp.ts";
 import { BotService } from "../../../src/modules/bot/bot.service.ts";
 import client from "../../../src/modules/bot/client.ts";
 import { handleAIGroupMention } from "../../../src/modules/bot/handlers/ai.handler.ts";
-import { handleHelpBox } from "../../../src/modules/bot/handlers/help.handler.ts";
+import { handleHelpBox, handleMenu } from "../../../src/modules/bot/handlers/help.handler.ts";
 import { handleConvertToPDF } from "../../../src/modules/bot/handlers/pdf.handler.ts";
 import { handleStatus, recordDeploy } from "../../../src/modules/bot/handlers/status.handler.ts";
 import { handleSticker } from "../../../src/modules/bot/handlers/sticker.handler.ts";
@@ -18,7 +18,7 @@ import { type FakeChat, fakeChat, fakeMessage } from "../../fakes.ts";
 
 // Handlers have their own tests, here only the routing to them is checked
 vi.mock(import("../../../src/modules/bot/handlers/ai.handler.ts"), () => ({ handleAIGroupMention: vi.fn() }));
-vi.mock(import("../../../src/modules/bot/handlers/help.handler.ts"), () => ({ handleHelpBox: vi.fn() }));
+vi.mock(import("../../../src/modules/bot/handlers/help.handler.ts"), () => ({ handleHelpBox: vi.fn(), handleMenu: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/pdf.handler.ts"), () => ({ handleConvertToPDF: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/status.handler.ts"), () => ({ handleStatus: vi.fn(), recordDeploy: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/sticker.handler.ts"), () => ({ handleSticker: vi.fn() }));
@@ -72,6 +72,7 @@ async function start() {
 beforeEach(() => {
   vi.mocked(handleAIGroupMention).mockReset();
   vi.mocked(handleHelpBox).mockReset();
+  vi.mocked(handleMenu).mockReset();
   vi.mocked(handleConvertToPDF).mockReset();
   vi.mocked(handleSticker).mockReset();
   vi.mocked(handleStatus).mockReset();
@@ -458,6 +459,18 @@ describe("message routing", () => {
       await receive({ body: "/schedule", author: MATE, quoted: fakeMessage({ body: "x" }) });
       expect(handleSticker).not.toHaveBeenCalled();
     });
+  });
+
+  test("/menu opens the command menu", async () => {
+    const { msg, chat } = await receive({ body: "/menu", author: MATE });
+    expect(handleMenu).toHaveBeenCalledExactlyOnceWith(chat, msg, true);
+    expect(handleHelpBox).not.toHaveBeenCalled();
+  });
+
+  test("a game button left over from a finished game does nothing", async () => {
+    const { msg, chat } = await receive({ body: "/pass #s1:0", author: MATE });
+    expect(msg.reply).not.toHaveBeenCalled();
+    expect(chat.sendMessage).not.toHaveBeenCalled();
   });
 
   describe("stickers and PDFs", () => {
