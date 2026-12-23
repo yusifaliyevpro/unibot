@@ -15,7 +15,6 @@ minimumReleaseAgeExclude:
   - dotenv@18.0.3
   - baileys-core@0.6.1
   - libsignal@7.0.1
-  - baileys@7.2.4
 permissions:
   "@prisma/orm-postgres":
     skills: true
