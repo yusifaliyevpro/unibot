@@ -30,6 +30,7 @@ export enum userFriendlyMessages {
 export enum gameMsgs {
   FINISHED = "*Oyun Bitdi!🦁*",
   ONLY_ADMINS_CAN_QUIT = "Yanlız qrupdaki Adminlər oyun bağlaya bilər!",
+  OLD_BUTTON = "Bu düymə köhnə suala aiddir!",
   START = "Yeni oyun başladıldı!🎉" +
     "\nOyun başlayandan sonra göndərilən hər mesaj cavab kimi qəbul olunur və ona görə də reaksiya göndərilir.\n" +
     "Cavablar xüsusi *AI vasitəsilə* yoxlanılır və kiçik səhvləri, bəzən sinonimləri belə qəbul edir.\n" +

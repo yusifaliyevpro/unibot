@@ -1,5 +1,6 @@
 import type { calendar_v3 } from "@googleapis/calendar";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { MessageSendOptions } from "../../../src/lib/whatsapp.ts";
 import type { GoogleCalendarService } from "../../../src/modules/calendar/calendar.service.ts";
 import { ScheduleService } from "../../../src/modules/schedule/schedule.service.ts";
 import { fakeChat } from "../../fakes.ts";
@@ -254,5 +255,43 @@ describe("sendDaySchedule", () => {
     const chat = fakeChat();
     await expect(service.sendDaySchedule(chat, 1)).rejects.toThrow("network");
     expect(chat.sendMessage).not.toHaveBeenCalled();
+  });
+});
+
+const menus = (chat: ReturnType<typeof fakeChat>) =>
+  chat.sendMessage.mock.calls.map(([, options]) => (options as MessageSendOptions | undefined)?.list);
+
+describe("day menu", () => {
+  test.for([
+    ["2026-09-28T08:00:00+04:00", "Upper week (this week)", "Lower week"],
+    ["2026-10-05T08:00:00+04:00", "Upper week", "Lower week (this week)"],
+  ] as const)("lists the days of both weeks on %s", async ([now, upper, lower]) => {
+    at(now);
+    const chat = fakeChat();
+
+    await createService().service.sendSchedule(chat, false);
+
+    const { sections } = menus(chat)[0]!;
+    expect(sections.map(({ title }) => title)).toEqual(["Quick", upper, lower]);
+    expect(sections[0].rows.map(({ id }) => id)).toEqual(["/schedule", "/schedule /tomorrow"]);
+    expect(sections[1].rows.at(0)).toEqual({ id: "/schedule 1 /upper", title: "Monday" });
+    expect(sections[2].rows.at(-1)).toEqual({ id: "/schedule 5 /lower", title: "Friday" });
+  });
+
+  test("is under tomorrow's and single week schedules too", async () => {
+    at("2026-09-28T08:00:00+04:00");
+    const { service } = createService();
+    const chat = fakeChat();
+    await service.sendSchedule(chat, true);
+    await service.sendDaySchedule(chat, 1, "upper");
+    expect(menus(chat)).toEqual([expect.anything(), expect.anything()]);
+  });
+
+  test("is only under the last of two weekday messages", async () => {
+    at("2026-09-26T12:00:00+04:00");
+    const { service } = createService({ "2026-09-28": lessons("2026-09-28", "SL (M)") });
+    const chat = fakeChat();
+    await service.sendDaySchedule(chat, 1);
+    expect(menus(chat)).toEqual([undefined, expect.anything()]);
   });
 });
