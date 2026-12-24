@@ -32,7 +32,7 @@
     "@nestjs/platform-express": "12.7.4",
     "@nestjs/schedule": "12.0.4",
     "@openrouter/ai-sdk-provider": "3.1.0",
-    "@prisma/orm-postgres": "8.0.0-rc.29",
+    "@prisma/orm-postgres": "8.0.1",
     "ai": "7.1.17",
     "axios": "1.22.0",
     "baileys": "7.3.0",
@@ -54,7 +54,7 @@
     "greenly": "1.6.0",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
-    "prisma": "8.0.0-rc.45",
+    "prisma": "8.0.1",
     "source-map-support": "0.5.21",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
