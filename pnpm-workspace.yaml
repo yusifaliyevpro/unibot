@@ -12,8 +12,10 @@ allowBuilds:
   protobufjs: true
   esbuild: false
 minimumReleaseAgeExclude:
-  - baileys-core@0.6.1
-  - libsignal@7.0.1
+  - baileys-core@0.6.2
+  - libsignal@7.1.0
+  - baileys@7.4.0
+  - protococktail@3.1060740457.2
 permissions:
   "@prisma/orm-postgres":
     skills: true
