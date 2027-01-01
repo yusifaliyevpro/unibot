@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TIME_ZONE } from "../../../lib/constants.js";
 import type { Message } from "../../../lib/whatsapp.ts";
+import { areCronsOn } from "./crons.handler.js";
 
 // Lives in the container's own layer: survives restarts, but a deploy recreates the container without it
 const DEPLOY_FILE = join(tmpdir(), "unibot-deployed-at");
@@ -88,6 +89,7 @@ export async function handleStatus(msg: Message, activeGames: number) {
     `🔨 Built: ${formatTime(builtAt)}`,
     `🚀 Deployed: ${formatTime(deployedAt())}`,
     `⏱ Uptime: ${formatUptime(process.uptime())}`,
+    `⏰ Cron jobs: ${areCronsOn() ? "on" : "off"}`,
     `🎮 Active games: ${activeGames}`,
     `🧠 Memory: ${Math.round(process.memoryUsage.rss() / 1024 / 1024)} MB`,
     `🟢 Node.js: ${process.version}`,

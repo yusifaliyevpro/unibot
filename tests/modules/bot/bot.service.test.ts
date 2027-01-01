@@ -7,6 +7,7 @@ import type { Message } from "../../../src/lib/whatsapp.ts";
 import { BotService } from "../../../src/modules/bot/bot.service.ts";
 import client from "../../../src/modules/bot/client.ts";
 import { handleAIGroupMention } from "../../../src/modules/bot/handlers/ai.handler.ts";
+import { areCronsOn, handleCrons } from "../../../src/modules/bot/handlers/crons.handler.ts";
 import { handleHelpBox, handleMenu } from "../../../src/modules/bot/handlers/help.handler.ts";
 import { handleConvertToPDF } from "../../../src/modules/bot/handlers/pdf.handler.ts";
 import { handleStatus, recordDeploy } from "../../../src/modules/bot/handlers/status.handler.ts";
@@ -18,6 +19,7 @@ import { type FakeChat, fakeChat, fakeMessage } from "../../fakes.ts";
 
 // Handlers have their own tests, here only the routing to them is checked
 vi.mock(import("../../../src/modules/bot/handlers/ai.handler.ts"), () => ({ handleAIGroupMention: vi.fn() }));
+vi.mock(import("../../../src/modules/bot/handlers/crons.handler.ts"), () => ({ areCronsOn: vi.fn(), handleCrons: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/help.handler.ts"), () => ({ handleHelpBox: vi.fn(), handleMenu: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/pdf.handler.ts"), () => ({ handleConvertToPDF: vi.fn() }));
 vi.mock(import("../../../src/modules/bot/handlers/status.handler.ts"), () => ({ handleStatus: vi.fn(), recordDeploy: vi.fn() }));
@@ -77,6 +79,8 @@ beforeEach(() => {
   vi.mocked(handleSticker).mockReset();
   vi.mocked(handleStatus).mockReset();
   vi.mocked(recordDeploy).mockReset();
+  vi.mocked(handleCrons).mockReset();
+  vi.mocked(areCronsOn).mockReset().mockReturnValue(true);
   uniChat.sendMessage.mockClear();
   game = {
     hasActiveSession: vi.fn(async () => false),
@@ -377,6 +381,11 @@ describe("message routing", () => {
       expect(handleStatus).toHaveBeenCalledExactlyOnceWith(msg, 2);
     });
 
+    test("/crons from the bot owner switches the cron jobs", async () => {
+      const { msg } = await receive({ body: "/crons off", from: BOT_OWNER });
+      expect(handleCrons).toHaveBeenCalledExactlyOnceWith(msg);
+    });
+
     test.for([
       ["/echo Hello *everyone*", "Hello *everyone*"],
       ["/ECHO Loud", "Loud"],
@@ -389,14 +398,15 @@ describe("message routing", () => {
       ["a group admin", { author: ADMIN }],
       ["a group mate", { author: MATE }],
       ["a stranger in private", { from: STRANGER }],
-    ] as const)("/echo, /confirm and /status are ignored for %s", async ([, init]) => {
-      for (const body of ["/echo hacked", "/confirm", "/status"]) {
+    ] as const)("/echo, /confirm, /status and /crons are ignored for %s", async ([, init]) => {
+      for (const body of ["/echo hacked", "/confirm", "/status", "/crons off"]) {
         const { msg, chat } = await receive({ body, ...init });
         expect(msg.reply).not.toHaveBeenCalled();
         expect(msg.react).not.toHaveBeenCalled();
         expect(chat.sendMessage).not.toHaveBeenCalledWith("hacked", expect.anything());
       }
       expect(handleStatus).not.toHaveBeenCalled();
+      expect(handleCrons).not.toHaveBeenCalled();
     });
   });
 
@@ -532,6 +542,19 @@ describe("cron jobs", () => {
   test("run in the bot's time zone, whatever the process TZ is", () => {
     const crons: Cron[] = ["_1", "_2", "_3", "_4", "_5"];
     expect(crons.map((name) => cronOptions(name).timeZone)).toEqual(crons.map(() => TIME_ZONE));
+  });
+
+  test("send nothing while turned off", async () => {
+    vi.mocked(areCronsOn).mockReturnValue(false);
+    vi.setSystemTime("2026-09-28T11:50:00+04:00");
+    calendar.getNextLesson.mockResolvedValue("⌛ lesson");
+    // _1 posts on days without a last-slot lesson, _2 on days with one
+    for (const events of [[], [lessonAt("2026-09-28T12:00:00+04:00")]]) {
+      calendar.getSchedule.mockResolvedValue(events);
+      for (const name of ["_1", "_2", "_3", "_4", "_5"] as const) await runCron(name);
+    }
+    expect(postedTo()).toEqual([]);
+    expect(client.sendMessage).not.toHaveBeenCalled();
   });
 
   describe("door reminders", () => {

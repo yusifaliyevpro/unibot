@@ -82,6 +82,10 @@ Updates are manual on purpose: a Baileys update can break the saved WhatsApp ses
 
 Images are tagged `latest`, `<major>.<minor>.<patch>` and the commit sha. Major and minor come from `version` in `package.json`, and the patch goes up by one with every image, starting over when they change. The bot owner can send `/status` to see the running version and the last deploy. To roll back, replace `latest` with an older version in the server's `compose.yaml` and run `docker compose up -d`.
 
+### Holidays
+
+The bot owner can send `/crons off` to stop the daily schedules and lesson reminders, and `/crons on` to resume them. The setting survives restarts and deploys, but re-linking WhatsApp turns them back on.
+
 **Notes:**
 
 - On first deploy, a QR code appears in the logs — scan it with WhatsApp to pair. The session is kept in `~/unibot/.baileys_auth`, so later deploys don't need a new scan. Delete that folder to re-link.

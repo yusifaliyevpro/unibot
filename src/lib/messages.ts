@@ -45,6 +45,7 @@ export const adminHelpbox = `
 
 🆔 ${commands.isConfirm} - Get the chat ID (for .env group IDs)
 📊 ${commands.isStatus} - Running version, new version to deploy, last deploy and uptime
+⏰ ${commands.isCrons} _[on|off]_ - Turn the daily schedules and lesson reminders on or off
 🗣 ${commands.isEcho} _[text]_ - Send the text as UniBot
 🤖 ${commands.isUniBot} _[message]_ - Talk to UniBot AI in private (e.g. schedule requests)`;
 
@@ -64,7 +65,7 @@ export function menuList(
   { isGroupMateOrChat, isBotOwner }: { isGroupMateOrChat: boolean; isBotOwner: boolean },
 ): ListMenu {
   const t = (en: string, az: string) => (language === "az" ? az : en);
-  const { isSchedule, isForTomorrow, isStart, isHelp, isConfirm, isStatus } = commands;
+  const { isSchedule, isForTomorrow, isStart, isHelp, isConfirm, isStatus, isCrons } = commands;
   return {
     buttonText: t("Open menu", "Menyunu aç"),
     sections: [
@@ -92,6 +93,7 @@ export function menuList(
               title: "Bot Admin",
               rows: [
                 { id: isStatus, title: "📊 Status" },
+                { id: isCrons, title: "⏰ Cron jobs" },
                 { id: isConfirm, title: "🆔 Chat ID" },
               ],
             },

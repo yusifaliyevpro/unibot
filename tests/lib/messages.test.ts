@@ -24,6 +24,7 @@ describe("help boxes", () => {
     expect(adminHelpbox).toContain("/confirm");
     expect(adminHelpbox).toContain("/echo");
     expect(adminHelpbox).toContain("/status");
+    expect(adminHelpbox).toContain("/crons");
     expect(adminHelpbox).toContain("/unibot");
   });
 
@@ -42,7 +43,7 @@ describe("menuList", () => {
   test.for([
     ["a stranger", false, false, general],
     ["a group mate", true, false, [...schedule, ...general]],
-    ["the bot owner", true, true, [...schedule, ...general, "/status", "/confirm"]],
+    ["the bot owner", true, true, [...schedule, ...general, "/status", "/crons", "/confirm"]],
   ] as const)("offers %s only their commands", ([, isGroupMateOrChat, isBotOwner, expected]) => {
     expect(ids({ isGroupMateOrChat, isBotOwner })).toEqual(expected);
   });

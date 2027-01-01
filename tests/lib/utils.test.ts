@@ -121,6 +121,7 @@ describe("getCommand", () => {
     ["/quit", ["isQuit"]],
     ["/echo hello", ["isEcho"]],
     ["/confirm", ["isConfirm"]],
+    ["/crons off", ["isCrons"]],
     ["/unibot what is tomorrow", ["isUniBot"]],
     ["✅", ["isRight"]],
     ["düzdür ✅", ["isRight"]],

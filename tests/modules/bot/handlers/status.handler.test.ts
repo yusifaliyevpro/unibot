@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -28,6 +28,7 @@ async function status() {
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "unibot-test-"));
+  vi.spyOn(process, "cwd").mockReturnValue(dir);
   for (const name of ["TMPDIR", "TEMP", "TMP"]) vi.stubEnv(name, dir);
   for (const name of ["UNIBOT_VERSION", "UNIBOT_COMMIT", "UNIBOT_BUILT_AT"]) vi.stubEnv(name, undefined);
   vi.useFakeTimers({ toFake: ["Temporal"] });
@@ -68,6 +69,13 @@ describe("/status", () => {
     expect(text).toContain("Version: *dev*\n");
     expect(text).toContain("Built: unknown");
     expect(text).toContain("Deployed: unknown");
+  });
+
+  test("shows whether the cron jobs are on", async () => {
+    expect(await status()).toContain("Cron jobs: on");
+    mkdirSync(join(dir, ".baileys_auth"));
+    writeFileSync(join(dir, ".baileys_auth", "crons-off"), "");
+    expect(await status()).toContain("Cron jobs: off");
   });
 
   describe("new version", () => {

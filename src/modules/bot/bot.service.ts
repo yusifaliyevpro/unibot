@@ -13,6 +13,7 @@ import { GameService } from "../game/game.service.js";
 import { ScheduleService } from "../schedule/schedule.service.js";
 import client from "./client.js";
 import { handleAIGroupMention } from "./handlers/ai.handler.js";
+import { areCronsOn, handleCrons } from "./handlers/crons.handler.js";
 import { handleHelpBox, handleMenu } from "./handlers/help.handler.js";
 import { handleConvertToPDF } from "./handlers/pdf.handler.js";
 import { handleStatus, recordDeploy } from "./handlers/status.handler.js";
@@ -158,6 +159,12 @@ export class BotService implements OnModuleInit {
             await handleStatus(msg, await this.gameService.activeGameCount());
           }
 
+          // Turn the cron jobs on or off
+          if (commands.isCrons && isBotOwner) {
+            await sendStateTyping();
+            await handleCrons(msg);
+          }
+
           // Echo Message
           if (commands.isEcho && isBotOwner) {
             await sendStateTyping();
@@ -182,6 +189,7 @@ export class BotService implements OnModuleInit {
   }
 
   private async sendDailySchedule(time: "beforeLastSlot" | "afterLastSlot") {
+    if (!areCronsOn()) return;
     try {
       const day = today();
       const todayEvents = await this.calendarService.getSchedule(day);
@@ -227,6 +235,7 @@ export class BotService implements OnModuleInit {
   }
 
   private async sendDoorNumber(lesson: string) {
+    if (!areCronsOn()) return;
     const [hour, minute] = lesson.split(":").map(Number);
     try {
       const nextLessonText = await this.calendarService.getNextLesson(hour, minute);

@@ -41,6 +41,7 @@ export const commands = {
   isSticker: "/s",
   isConfirm: "/confirm",
   isStatus: "/status",
+  isCrons: "/crons",
   isUniBot: "/unibot",
   // isRegister: "/reg",
   isRight: "✅",
